@@ -7,11 +7,11 @@ El **RPG Entity Framework** es una solución arquitectónica modular y altamente
 ---
 
 ## 📑 Tabla de Contenidos
-1. [Arquitectura Base (Core API)](https://github.com/Jisas/RPGEntityFramework---Documentation/wiki/Core-API)
-   - [Construcción y Modelado de Datos](https://github.com/Jisas/RPGEntityFramework---Documentation/wiki/Core-API/#1-construcción-y-modelado-de-datos-data--construction)
-   - [Controladores en Tiempo de Ejecución](https://github.com/Jisas/RPGEntityFramework---Documentation/wiki/Core-API/#2-controladores-en-tiempo-de-ejecución-runtime-controllers)
-   - [Sistema de Combate e Interacciones](https://github.com/Jisas/RPGEntityFramework---Documentation/wiki/Core-API/#3-sistema-de-combate-e-interacciones-combat--interactions)
-   - [Base de Datos y Herramientas de Editor](https://github.com/Jisas/RPGEntityFramework---Documentation/wiki/Core-API/#4-base-de-datos-y-herramientas-de-editor-database--tools)
+1. [Arquitectura Base (Core API)](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API)
+   - [Construcción y Modelado de Datos](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#1-construcción-y-modelado-de-datos-data--construction)
+   - [Controladores en Tiempo de Ejecución](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#2-controladores-en-tiempo-de-ejecución-runtime-controllers)
+   - [Sistema de Combate e Interacciones](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#3-sistema-de-combate-e-interacciones-combat--interactions)
+   - [Base de Datos y Herramientas de Editor](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#4-base-de-datos-y-herramientas-de-editor-database--tools)
 
 ---
 
