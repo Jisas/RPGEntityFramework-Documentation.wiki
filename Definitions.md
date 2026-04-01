@@ -38,14 +38,23 @@ La `RaceDefinition` hereda de `RPGDefinition` y actúa como la piedra angular de
 
 ### ⚙️ Funcionamiento en el Framework
 
-Cuando el `RPGEntityBuilder` procesa una `RaceDefinition` mediante `WithRace()`:
+Cuando el `RPGEntityBuilder` procesa una `RaceDefinition` a través del método `WithRace()`, ocurren las siguientes acciones automáticas:
 
-1. **Vínculo de Datos:** El modelo resultante guarda una referencia al asset en `RaceDef`.
-2. **Inyección de Atributos:** Se recorre `baseAttributes` y se suman sus valores al acumulador de la entidad.
-3. **Registro de Habilidades:** Se añaden las `racialAbilities` a la lista de capacidades, asegurando que no haya duplicados.
+1. **Persistencia de Identidad:** El modelo guarda una referencia directa al asset en `RaceDef`.
+2. **Inyección de Atributos:** Se recorre la lista `baseAttributes` y se suman sus valores al diccionario global de la entidad.
+3. **Registro de Habilidades:** Cada habilidad en `racialAbilities` se añade a la lista de capacidades de la entidad, evitando duplicados si ya existieran.
+
+---
+
+### 🛠️ Ejemplo de Configuración
+
+Si creas un asset de "Enano":
+* **Base Attributes:** Podrías añadir `Constitution: 12` y `Strength: 10`.
+* **Racial Abilities:** Podrías añadir una habilidad llamada "Resistencia al Veneno".
+* **Available Classes:** Podrías restringirlo para que solo pueda ser "Guerrero" o "Clérigo".
 
 > [!TIP]
-> Puedes crear nuevas razas desde el menú:  
+> Puedes crear tantas variaciones de razas como quieras desde el menú:
 > `Create > RPG Entity Framework > Definitions > Race Definition`.
 
 ---
