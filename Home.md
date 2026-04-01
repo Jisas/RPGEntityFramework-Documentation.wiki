@@ -58,7 +58,4 @@ The **RPG Entity Framework** is a modular and highly scalable architectural solu
 ---
 
 ## 🚀 Quick Start
-To start using the framework, ensure you have the following directory structure:
-`Assets/Resources/Data/` containing both **EntityDatabase** and **TagDatabase** assets. 
-
 Check the **[Editor Tools](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/6.-Editor-Tools-(Workflow-Efficiency))** section to learn how to create your first Attribute and Race.
