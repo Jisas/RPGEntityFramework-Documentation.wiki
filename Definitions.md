@@ -136,3 +136,41 @@ Si creas una clase "Guerrero":
 > [!NOTE]
 > Puedes crear nuevas clases desde el menú:  
 > `Create > RPG Entity Framework > Definitions > Class Definition`.
+
+---
+
+## SubClassDefinition
+
+La `SubClassDefinition` representa la especialización final de una entidad dentro de su profesión (ej: un "Guerrero" que se especializa en "Berserker" o un "Mago" en "Nigromante"). Es un `ScriptableObject` que hereda de `RPGDefinition` y se utiliza para aplicar los últimos ajustes de potencia y personalización al modelo de datos.
+
+### 📋 Campos del Inspector
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `Sub Class Name` | `string` | El nombre de la especialización (ej: "Paladín", "Asesino"). |
+| `Description` | `string (TextArea)` | Explicación de las ventajas o el trasfondo de esta sub-clase. |
+| `Bonus Attributes` | `List<AttributeValue>` | Lista de bonificadores de atributos que se añaden a los ya obtenidos por la raza y la clase base. |
+
+---
+
+### ⚙️ Funcionamiento en el Framework
+
+En el flujo de construcción del `RPGEntityBuilder`, la `SubClassDefinition` se procesa mediante el método `WithSubClass()`:
+
+1.  **Referencia de Especialización:** El `RPGEntityModel` almacena el asset en la propiedad `SubClassDef` para identificar la rama de especialización activa.
+2.  **Inyección de Bonos Finales:** El builder recorre `bonusAttributes` y suma estos valores al diccionario global de la entidad. Esto permite un ajuste fino del balance (por ejemplo, dar un extra de "Fuerza" a un "Caballero" pero no a un "Mago de Guerra").
+3.  **Jerarquía de Datos:** Actúa como el último eslabón en la cadena de construcción de atributos antes de generar el modelo final.
+
+---
+
+### 🛠️ Ejemplo de Configuración
+
+Si tienes una clase "Mago" y creas una sub-clase "Piromante":
+* **Bonus Attributes:** Podrías asignar `Inteligencia: +3` y `Poder de Fuego: +10`.
+
+> [!TIP]
+> Para que una sub-clase esté disponible en la creación o evolución del personaje, asegúrate de añadirla a la lista `Available Sub-Classes` de la `ClassDefinition` correspondiente.
+
+> [!NOTE]
+> Puedes crear nuevas sub-clases desde el menú:  
+> `Create > RPG Entity Framework > Definitions > SubClass Definition`.
