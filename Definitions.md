@@ -174,3 +174,110 @@ Si tienes una clase "Mago" y creas una sub-clase "Piromante":
 > [!NOTE]
 > Puedes crear nuevas sub-clases desde el menú:  
 > `Create > RPG Entity Framework > Definitions > SubClass Definition`.
+
+---
+
+## AttributeDefinition
+
+La `AttributeDefinition` es un `ScriptableObject` que define las estadísticas o propiedades numéricas de una entidad (ej: Fuerza, Agilidad, Inteligencia, Salud Máxima). Al heredar de `RPGDefinition`, cada atributo posee un identificador único y un icono, lo que facilita su representación en barras de estado o menús de estadísticas.
+
+### 📋 Campos del Inspector
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `Attribute Name` | `string` | El nombre del atributo tal como aparecerá en el juego. |
+| `Description` | `string (TextArea)` | Explicación del efecto que tiene este atributo en las mecánicas. |
+
+---
+
+## AttributeValue (Clase Auxiliar)
+
+`AttributeValue` es una clase serializable que actúa como un contenedor para asignar un valor numérico específico a una definición de atributo. Es la estructura que verás repetida en las listas de "Bonus Attributes" de las demás definiciones.
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `Attribute` | `AttributeDefinition` | Referencia al asset del atributo que se desea modificar. |
+| `Value` | `float` | El valor numérico (positivo o negativo) que se asignará o sumará. |
+
+---
+
+### ⚙️ Funcionamiento en el Framework
+
+Los atributos son el eje central del cálculo de poder en el **RPG Entity Framework**:
+
+1.  **Consolidación:** El `RPGEntityBuilder` suma todos los `AttributeValue` encontrados en la Raza, Sub-raza, Clase y Sub-clase.
+2.  **Almacenamiento en Memoria:** El resultado final se guarda en el diccionario `Attributes` del `RPGEntityModel`, donde la clave es el asset `AttributeDefinition`.
+3.  **Acceso Rápido:** Gracias al método `GetAttributeValue(AttributeDefinition attribute)`, cualquier sistema externo puede obtener el valor actual de forma segura y optimizada.
+
+---
+
+### 🛠️ Ejemplo de Configuración
+
+Si deseas implementar un sistema de daño físico:
+1.  Crea un asset `AttributeDefinition` llamado "Fuerza".
+2.  En la `RaceDefinition` de un "Orco", añade un `AttributeValue` con el atributo "Fuerza" y valor `10`.
+3.  En la `ClassDefinition` de "Guerrero", añade un `AttributeValue` con el atributo "Fuerza" y valor `5`.
+4.  El `RPGEntityModel` resultante tendrá un valor total de `15` para el atributo "Fuerza".
+
+> [!TIP]
+> Al usar Assets (`AttributeDefinition`) como claves en lugar de strings, evitas errores de escritura (typos) y mejoras el rendimiento del diccionario.
+
+> [!NOTE]
+> Puedes crear nuevos atributos desde el menú:  
+> `Create > RPG Entity Framework > Definitions > Attribute Definition`.
+
+---
+
+## StatDefinition
+
+La `StatDefinition` es un `ScriptableObject` avanzado que hereda de `RPGDefinition`. A diferencia de los atributos (que son valores fijos), las estadísticas representan valores finales calculados (como Vida Máxima, Maná o Daño Físico) que dependen de la combinación de atributos y el nivel de la entidad.
+
+### 📋 Campos del Inspector
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `Stat Name` | `string` | Nombre descriptivo de la estadística. |
+| `Base Value` | `float` | Valor inicial antes de aplicar cualquier modificador o escalado. |
+| `Stat Tags` | `List<TagSelector>` | Etiquetas para categorizar la estadística (ej: `Defense.Physical`). |
+| `Modifiers` | `List<AttributeScaling>` | Lista de atributos que afectan a esta estadística y cómo escalan. |
+
+---
+
+## AttributeScaling (Clase Auxiliar)
+
+Define la relación matemática entre un atributo y la estadística.
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `Attribute` | `AttributeDefinition` | El atributo que servirá como base para el cálculo. |
+| `Multiplier` | `float` | Factor de multiplicación lineal (usado si no se activa la curva). |
+| `Scaling Curve` | `AnimationCurve` | Curva que define el multiplicador basado en el nivel (Eje X = Nivel, Eje Y = Multiplicador). |
+
+---
+
+### ⚙️ Lógica de Cálculo: `CalculateMaxValue`
+
+El framework utiliza el método `CalculateMaxValue` para determinar el valor final de la estadística en tiempo de ejecución. La fórmula sigue esta lógica:
+
+1.  **Punto de Partida:** Se inicia con el `baseValue`.
+2.  **Procesamiento de Modificadores:** Por cada modificador en la lista:
+    * Obtiene el valor actual del atributo desde el `RPGEntityModel`.
+    * **Escalado por Curva:** Si `useCurve` es verdadero, evalúa la `scalingCurve` usando el nivel actual como entrada.
+    * **Escalado Lineal:** Si es falso, multiplica el `multiplier` por el nivel actual.
+3.  **Resultado:** El valor del atributo se multiplica por el escalado resultante y se suma al total.
+
+---
+
+### 🛠️ Ejemplo de Configuración: "Salud"
+
+1.  **Base Value:** 100.
+2.  **Modifier:** Atributo "Constitución".
+3.  **Lógica:** * Si el personaje tiene 10 de Constitución y el multiplicador es 5, a nivel 1 la vida extra sería `10 * (5 * 1) = 50`.
+    * Total Vida: `100 + 50 = 150`.
+
+> [!TIP]
+> El método `CalculateMaxValue` es `virtual`. Esto permite crear clases que hereden de `StatDefinition` para implementar lógicas personalizadas, como estadísticas que dependan de sistemas externos o integraciones con terceros.
+
+> [!NOTE]
+> Puedes crear nuevas definiciones de estadísticas desde el menú:  
+> `Create > RPG Entity Framework > Definitions > Stat Definition`.
