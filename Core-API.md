@@ -1,32 +1,113 @@
-## 🏗️ Arquitectura Base (Core API)
+# 🏗️ Core API
 
-El framework mantiene una estricta separación de responsabilidades, desacoplando la definición de los datos (`ScriptableObjects`), la lógica de ejecución en tiempo real (`MonoBehaviours`) y el proceso de ensamblaje (Patrón Builder).
+## RPGEntityModel
 
-### 1. Construcción y Modelado de Datos (Data & Construction)
+El `RPGEntityModel` es el componente central de datos del **RPG Entity Framework**. Está diseñado como una **clase C# pura** (no hereda de `MonoBehaviour`), lo que garantiza que sea una estructura ligera, serializable y completamente desacoplada de la lógica de ejecución de Unity.
 
-#### `RPGEntityModel`
-Actúa como el contenedor de datos en memoria para una entidad ensamblada. Es una clase C# pura (no hereda de `MonoBehaviour`), lo que la hace ligera y serializable.
-* **Propiedades Clave:** Almacena referencias a las definiciones de la entidad (`RaceDef`, `ClassDef`, etc.), su nivel actual (`EntityLevel`), y mantiene diccionarios y listas consolidadas para sus `Attributes` y `Abilities`.
-* **Uso:** Representa el "estado base" calculado de una entidad antes de aplicar modificadores en tiempo de ejecución.
+Actúa como el contenedor del "estado base" calculado de una entidad tras ser procesada por el sistema de construcción.
 
-#### `RPGEntityBuilder`
-Implementa el patrón de diseño creacional *Builder* para ensamblar de forma fluida y segura un `RPGEntityModel`.
-* **Métodos Clave:** `SetName()`, `SetLevel()`, `WithRace()`, `WithClass()`.
-* **Comportamiento:** Al encadenar estos métodos, el builder acumula y suma automáticamente los atributos y habilidades. El método `Build()` devuelve el modelo finalizado y reinicia el estado del builder para la siguiente construcción.
+### 📋 Propiedades Principales
+
+Para garantizar la integridad de los datos, la mayoría de las propiedades tienen un nivel de acceso `internal set`. Esto asegura que solo el framework pueda ensamblar la entidad, mientras que el resto de los sistemas pueden leer la información de forma segura.
+
+| Propiedad | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `EntityName` | `string` | Nombre identificador de la entidad. |
+| `EntityLevel` | `int` | Nivel actual de la entidad, utilizado para el escalado de poder. |
+| `RaceDef` | `RaceDefinition` | Referencia al ScriptableObject que define la raza base. |
+| `SubRaceDef` | `SubRaceDefinition` | Referencia a la sub-raza opcional. |
+| `ClassDef` | `ClassDefinition` | Referencia a la clase principal de la entidad. |
+| `SubClassDef` | `SubClassDefinition` | Referencia a la especialización o sub-clase. |
+
+### 📊 Diccionarios y Colecciones
+
+El modelo consolida toda la información de las distintas definiciones en colecciones optimizadas para el acceso rápido:
+
+* **`Attributes` (`Dictionary<AttributeDefinition, float>`)**: Mantiene un registro de todos los atributos (Fuerza, Agilidad, etc.) y sus valores base calculados.
+* **`Abilities` (`List<AbilityDefinition>`)**: Una lista consolidada de todas las habilidades que la entidad ha desbloqueado a través de su raza, clase y nivel.
 
 ---
 
-### 2. Controladores en Tiempo de Ejecución (Runtime Controllers)
+### ⚙️ Métodos del Modelo
 
-#### `RPGEntityManager`
-Es el componente central (`MonoBehaviour`) que representa la entidad lógica en la escena. Debe inicializarse antes que otros sistemas.
-* **Gestión de Ciclo de Vida:** Inicializa la entidad usando el Builder (opcionalmente a través de un `EntityPresetDefinition`) y gestiona estadísticas en tiempo real (HP, MP, Stamina), aplicando modificadores y curvas (`OnLevelUp()`).
-* **Gestión de Inhibidores:** Administra el estado de control de la entidad. 
-  > ⚠️ **Nota de Arquitectura:** Los inhibidores **no son acumulativos**. Solo puede existir un inhibidor activo a la vez. Si se aplica un inhibidor nuevo, el anterior se remueve automáticamente y se reemplaza por el tiempo del nuevo, manteniendo la representación visual externa siempre sincronizada.
-* **Eventos:** Expone tanto C# `Actions` (para sistemas guiados por código) como `UnityEvents` (para integración directa con la UI).
+#### `SetLevel(int newLevel)`
+Permite actualizar el nivel de la entidad aplicando reglas de validación básicas.
+* **Parámetro**: `int newLevel` - El nuevo nivel deseado.
+* **Lógica**: Utiliza `UnityEngine.Mathf.Max(1, newLevel)` para asegurar que una entidad nunca tenga un nivel inferior a 1.
 
-#### `RPGAbilityProcessor`
-Componente adjunto al manager responsable de toda la lógica de ejecución de habilidades.
-* **Flujo de Ejecución:** Gestiona el inicio de casteo, canalización de carga, ejecución, interrupciones y enfriamiento (cooldowns).
-* **Resolución:** Aplica efectos sobre los objetivos (modificadores de stats, curas, daños) y dispara animaciones comunicándose con el `Animator`.
-* **Integración:** Reacciona a *ticks* pasivos de habilidades y reporta el progreso mediante eventos (`OnAbilityCasting`, `OnAbilityCharging`).
+#### `GetAttributeValue(AttributeDefinition attribute)`
+Es el método principal para consultar estadísticas desde otros sistemas (UI, Combate, etc.).
+* **Seguridad**: Si el atributo solicitado no existe en el diccionario de la entidad, el método devuelve `0` en lugar de lanzar una excepción.
+
+---
+
+### 🛠️ Notas de Arquitectura
+
+> [!IMPORTANT]
+> **Patrón de Creación**
+> El constructor de `RPGEntityModel` está marcado como `internal`. Esto significa que no se puede instanciar manualmente mediante `new RPGEntityModel()`. Para crear una entidad válida, se debe utilizar obligatoriamente el **RPGEntityBuilder**, lo que garantiza que todos los diccionarios y listas se inicialicen correctamente.
+
+> [!TIP]
+> Al ser una clase C# pura, este modelo es ideal para ser enviado a través de sistemas de red o para ser guardado en archivos JSON/Binarios, ya que no acarrea la complejidad de los componentes de Unity.
+
+---
+
+## RPGEntityBuilder
+
+El `RPGEntityBuilder` implementa el patrón de diseño creacional **Builder** para facilitar la construcción fluida y segura de instancias de `RPGEntityModel`. Su función principal es recolectar y consolidar datos de diversas fuentes (`RaceDefinition`, `ClassDefinition`, etc.) antes de generar el producto final.
+
+### 📋 Características Principales
+
+* **Interfaz Fluida (Fluent API):** Permite encadenar métodos para una configuración de entidad legible y compacta.
+* **Acumulación de Atributos:** Suma automáticamente los valores de atributos provenientes de la raza, clase y sub-clases durante el proceso de construcción.
+* **Consolidación de Habilidades:** Evita duplicados al añadir habilidades heredadas de distintas definiciones.
+* **Limpieza Automática:** El builder se reinicia tras cada llamada a `Build()`, quedando listo para una nueva construcción.
+
+---
+
+### ⚙️ Métodos de Configuración
+
+Permiten establecer los parámetros básicos de identidad y progresión del modelo.
+
+| Método | Parámetros | Descripción |
+| :--- | :--- | :--- |
+| `SetName` | `string name` | Establece el nombre identificador de la entidad. |
+| `SetLevel` | `int level` | Define el nivel inicial de la entidad a través del modelo. |
+
+---
+
+### 💉 Inyección de Definiciones
+
+Estos métodos extraen la lógica de datos de los `ScriptableObjects` y la inyectan en las colecciones temporales del builder. Todos devuelven la instancia actual del builder (`this`) para permitir el encadenamiento.
+
+| Método | Definición (SO) | Acción Realizada |
+| :--- | :--- | :--- |
+| `WithRace` | `RaceDefinition` | Asigna la raza y añade sus atributos base y habilidades raciales al acumulador. |
+| `WithSubRace` | `SubRaceDefinition` | Añade bonificadores de atributos y habilidades específicas de la sub-raza. |
+| `WithClass` | `ClassDefinition` | Define la clase y suma los bonos de atributos correspondientes. |
+| `WithSubClass` | `SubClassDefinition` | Añade especializaciones y bonos adicionales de la sub-clase. |
+| `FromPreset` | `EntityPresetDefinition` | Configura automáticamente nombre, nivel, raza, clase y extras a partir de un objeto predefinido. |
+
+---
+
+### 🚀 Finalización
+
+#### `Build()`
+Es el método de cierre que ensambla el `RPGEntityModel` final.
+1. Transfiere los atributos acumulados al diccionario del modelo.
+2. Transfiere la lista de habilidades consolidadas.
+3. Llama internamente a `Reset()` para limpiar el estado del builder.
+4. **Retorno:** Una instancia completa de `RPGEntityModel`.
+
+---
+
+### 🛠️ Ejemplo de Implementación
+
+```csharp
+// Ejemplo de creación manual fluida
+RPGEntityModel player = new RPGEntityBuilder()
+    .SetName("Arthas")
+    .SetLevel(10)
+    .WithRace(humanRaceAsset)
+    .WithClass(paladinClassAsset)
+    .Build();
