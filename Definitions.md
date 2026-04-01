@@ -281,3 +281,88 @@ El framework utiliza el método `CalculateMaxValue` para determinar el valor fin
 > [!NOTE]
 > Puedes crear nuevas definiciones de estadísticas desde el menú:  
 > `Create > RPG Entity Framework > Definitions > Stat Definition`.
+
+---
+
+## AbilityDefinition
+
+La `AbilityDefinition` es un **ScriptableObject** que hereda de `RPGDefinition`. Actúa como el plano maestro que define el comportamiento, costes y efectos de cualquier habilidad o ataque dentro del juego.
+
+---
+
+### 📋 Identidad y Tipo
+Define la naturaleza básica de la habilidad y cómo la reconoce el sistema.
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| **Ability Name** | `string` | Nombre legible de la habilidad. |
+| **Ability Type** | `Enum` | **Active**: Ejecución manual. <br> **Passive**: Se activa por condiciones o siempre presente. |
+| **Is Basic Attack** | `bool` | Si es verdadero, el sistema lo trata como el ataque por defecto de la entidad. |
+
+---
+
+##3 ⚙️ Mecánicas de Ejecución
+Controla el tiempo y el flujo de lanzamiento de la habilidad.
+
+* **Execution Type**: 
+    * `Instant`: Ejecución inmediata.
+    * `Cast`: Requiere un tiempo de espera estático.
+    * `Charge`: Se mantiene para aumentar el poder según el tiempo.
+* **Cast Time**: Tiempo (segundos) necesario para lanzar (solo tipo *Cast*).
+* **Max Charge Time**: Tiempo máximo de carga (solo tipo *Charge*).
+* **Recovery Time**: Tiempo de "bloqueo" de animación que no puede ser interrumpido.
+
+---
+
+### 🎯 Activación, Costes y Combos
+Define el alcance, el gasto de recursos y la progresión de la habilidad.
+
+#### Targeting
+Utiliza `TargetType` para definir el alcance:
+* **Self**: A uno mismo.
+* **Targeted**: Requiere un objetivo seleccionado.
+* **SkillShot**: Dispara un proyectil en una dirección.
+* **AreaAroundSelf / AreaAtPoint**: Efectos de área (AoE).
+
+#### Costs
+Estructura `Cost` que vincula una `StatDefinition` (ej. Maná, Energía) con un valor numérico requerido para la ejecución.
+
+### Combo System
+Permite encadenar ataques mediante la referencia `Next Combo Ability`. Si se activa de nuevo dentro del `Combo Window Timer`, se dispara la siguiente habilidad en la cadena.
+
+---
+
+### ✨ Sistema de Efectos (AbilityEffect)
+Una habilidad puede disparar múltiples efectos simultáneos, cada uno con su propia lógica de configuración:
+
+> [!TIP]
+> Los efectos son modulares. Una "Bola de Fuego" puede tener un efecto de **Daño Directo** y otro de **Quemadura (DoT)** al mismo tiempo.
+
+| Sección | Descripción |
+| :--- | :--- |
+| **Modificación** | Define el `ModifierTarget`: valor actual, máximo o atributo base. |
+| **Escalado** | Si `Use Scaling` es true, el efecto se multiplica por un atributo (ej. Fuerza o Inteligencia). |
+| **Crowd Control** | Asigna un `InhibitorDefinition` (ej. Stun, Silencio) al objetivo. |
+| **Over Time** | Define `Duration` y `Tick Interval` para crear efectos DoT o HoT. |
+| **Counters** | Escala el efecto según "cargas" lógicas acumuladas en la entidad. |
+
+---
+
+### 🛡️ Condicionales e Inhibidores
+El dinamismo del sistema se apoya en dos pilares externos:
+
+1.  **Passive Triggers (ConditionDefinition)**: Lista de `activationConditions` que el framework evalúa (ej. "Vida < 30%") antes de permitir la ejecución.
+2.  **Estado Externo (InhibitorDefinition)**: Si un efecto aplica CC, inyecta un inhibidor que bloquea acciones específicas (movimiento, ataque, etc.) en el objetivo.
+
+---
+
+### 🛠️ Ejemplo de Configuración: "Bola de Fuego"
+
+* **Execution**: `Type = Cast`, `Cast Time = 1.5s`.
+* **Cost**: `Stat = Mana`, `Value = 20`.
+* **Effect 1 (Directo)**: `Damage`, `ModifierTarget = StatCurrentValue`, `TargetStat = Health`, `Value = 50`.
+* **Effect 2 (Escalado)**: `Use Scaling = true`, `TargetAttribute = Intelligence`, `Multiplier = 1.5`.
+    * *Resultado Final: 50 + (1.5 * Inteligencia).*
+
+> [!NOTE]
+> **Ruta de creación:** > `Create > RPG Entity Framework > Definitions > Ability Definition`
