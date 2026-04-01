@@ -32,7 +32,7 @@ The **RPG Entity Framework** is a modular and highly scalable architectural solu
 * **[Damage System](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/4.-Combat-&-Ability-Systems#damagesystem-damage-types-and-mitigation):** Mitigation formulas, Piercing, and True Damage logic.
 
 ### 4. Runtime Components
-* **[RPGEntityManager](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Runtime-Components#rpgentitymanager):** The "brain" component managing live stats, level-ups, and event hooks.
+* **[RPGEntityManager](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/5.-Components-(Runtime-API)#-rpgentitymanager):** The "brain" component managing live stats, level-ups, and event hooks.
 * **[RPGAbilityProcessor](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/5.-Components-(Runtime-API)#%EF%B8%8F-rpgabilityprocessor):** The real-time execution engine for combat and passive auras.
 * **[Weapon & Hit Detection](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/5.-Components-(Runtime-API)#%EF%B8%8F-rpgweapon--rpghitlink):** Connecting physical colliders (`RPGHitLink`) to the ability logic.
 
