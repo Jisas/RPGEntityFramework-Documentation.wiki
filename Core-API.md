@@ -1,5 +1,3 @@
-# 🏗️ Core API
-
 ## RPGEntityModel
 
 El `RPGEntityModel` es el componente central de datos del **RPG Entity Framework**. Está diseñado como una **clase C# pura** (no hereda de `MonoBehaviour`), lo que garantiza que sea una estructura ligera, serializable y completamente desacoplada de la lógica de ejecución de Unity.
