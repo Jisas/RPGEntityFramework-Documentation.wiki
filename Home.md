@@ -6,15 +6,6 @@ The **RPG Entity Framework** is a modular and highly scalable architectural solu
 
 ---
 
-## 📑 Table of Contents
-1. [Core Architecture (Core API)](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API)
-   - [Data Construction and Modeling](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#1-construcción-y-modelado-de-datos-data--construction)
-   - [Runtime Controllers](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#2-controladores-en-tiempo-de-ejecución-runtime-controllers)
-   - [Combat System and Interactions](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#3-sistema-de-combate-e-interacciones-combat--interactions)
-   - [Database and Editor Tools](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#4-base-de-datos-y-herramientas-de-editor-database--tools)
-
----
-
 ## 🎯 Key Features
 
 * **Hierarchical Entity Management:** Enables deep character composition by combining Races, Subraces, Classes, and Subclasses.
