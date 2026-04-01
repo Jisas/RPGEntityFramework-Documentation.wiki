@@ -1,23 +1,23 @@
 # 📖 Welcome to the RPG Entity Framework Wiki
 
-El **RPG Entity Framework** es una solución arquitectónica modular y altamente escalable diseñada para Unity. Su objetivo principal es resolver la complejidad inherente al desarrollo de juegos de rol (RPG), proporcionando un ecosistema robusto basado en **Data-Driven Design** para la creación, gestión y evolución de entidades complejas.
+The **RPG Entity Framework** is a modular and highly scalable architectural solution designed for Unity. Its primary goal is to address the inherent complexity of role-playing game (RPG) development by providing a robust ecosystem based on **Data-Driven Design** for the creation, management, and evolution of complex entities.
 
-> **Desarrollado por:** Glint Studio
-
----
-
-## 📑 Tabla de Contenidos
-1. [Arquitectura Base (Core API)](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API)
-   - [Construcción y Modelado de Datos](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#1-construcción-y-modelado-de-datos-data--construction)
-   - [Controladores en Tiempo de Ejecución](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#2-controladores-en-tiempo-de-ejecución-runtime-controllers)
-   - [Sistema de Combate e Interacciones](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#3-sistema-de-combate-e-interacciones-combat--interactions)
-   - [Base de Datos y Herramientas de Editor](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#4-base-de-datos-y-herramientas-de-editor-database--tools)
+> **Developed by:** Jesús Carrero (Jisas)
 
 ---
 
-## 🎯 Características Principales
+## 📑 Table of Contents
+1. [Core Architecture (Core API)](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API)
+   - [Data Construction and Modeling](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#1-construcción-y-modelado-de-datos-data--construction)
+   - [Runtime Controllers](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#2-controladores-en-tiempo-de-ejecución-runtime-controllers)
+   - [Combat System and Interactions](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#3-sistema-de-combate-e-interacciones-combat--interactions)
+   - [Database and Editor Tools](https://github.com/Jisas/RPGEntityFramework-Documentation/wiki/Core-API/#4-base-de-datos-y-herramientas-de-editor-database--tools)
 
-* **Gestión Jerárquica de Entidades:** Permite la composición profunda de personajes mediante la suma de Razas, Subrazas, Clases y Subclases.
-* **Sistema de Atributos y Estadísticas:** Automatiza el cálculo matemático de estadísticas basándose en atributos base y curvas de progresión por nivel.
-* **Procesamiento de Habilidades:** Centraliza la ejecución, tiempos de carga (*cast/charge*), enfriamiento (*cooldowns*) e interrupciones.
-* **Flujo de Trabajo Automatizado:** Herramientas de editor personalizadas que optimizan la creación y registro de datos, reduciendo el error humano.
+---
+
+## 🎯 Key Features
+
+* **Hierarchical Entity Management:** Enables deep character composition by combining Races, Subraces, Classes, and Subclasses.
+* **Attributes and Statistics System:** Automates the mathematical calculation of statistics based on base attributes and level progression curves.
+* **Skill Processing:** Centralizes execution, cast/charge times, cooldowns, and interrupts.
+* **Automated Workflow:** Custom editor tools that optimize data creation and logging, reducing human error.
