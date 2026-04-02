@@ -1,4 +1,7 @@
-# 📖 Welcome to the RPG Entity Framework Wiki
+<div align="center">
+  <img src="https://github.com/Jisas/RPGEntityFramework-Documentation/blob/main/Resources/Images/Mascot_Icon.png" width="85" align="center" />
+  <h1>Welcome to the RPG Entity Framework Wiki</h1>
+</div>
 
 The **RPG Entity Framework** is a modular and highly scalable architectural solution designed for Unity. Its primary goal is to address the inherent complexity of role-playing game (RPG) development by providing a robust ecosystem based on **Data-Driven Design** for the creation, management, and evolution of complex entities.
 
